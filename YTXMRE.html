@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta title="YTXMRE - Oyun ve Eğlence Platformu">
+    <title>YTXMRE - Oyunlar & Sosyal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --accent: #ff6b6b;
+            --accent-hover: #ff5252;
+            --border: #e0e0e0;
+            --shadow: rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent: #ff6b6b;
+            --accent-hover: #ff5252;
+            --border: #404040;
+            --shadow: rgba(255,255,255,0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--accent) 0%, #4ecdc4 100%);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 20px var(--shadow);
+            position: relative;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.8rem;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(20deg);
+            background: rgba(255,255,255,0.3);
+        }
+
+        .user-info {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            background: rgba(255,255,255,0.2);
+            padding: 0.8rem 1.5rem;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            backdrop-filter: blur(10px);
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            margin-left: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px var(--shadow);
+            border: 2px solid var(--border);
+        }
+
+        .social-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 25px var(--shadow);
+            background: var(--accent);
+            color: white;
+        }
+
+        .social-btn .icon {
+            width: 28px;
+            height: 28px;
+        }
+
+        .message-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+        }
+
+        .chat-section {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .chat-header h2 {
+            font-size: 1.8rem;
+        }
+
+        .chat-box {
+            background: var(--bg-primary);
+            border: 2px solid var(--border);
+            border-radius: 15px;
+            padding: 1.5rem;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+
+        .message {
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            background: var(--accent);
+            color: white;
+            margin-left: 20%;
+        }
+
+        .ai-message {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            margin-right: 20%;
+        }
+
+        .chat-input-group {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .send-btn {
+            padding: 1rem 2rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            background: var(--accent-hover);
+            transform: scale(1.05);
+        }
+
+        .games-section {
+            margin: 3rem 0;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .game-card {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px var(--shadow);
+            transition: all 0.3s ease;
+            border: 2px solid var(--border);
+        }
+
+        .game-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .game-info {
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .leaderboard {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .leaderboard h2 {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .leaderboard-table th {
+            background: var(--accent);
+            color: white;
+            font-weight: bold;
+        }
+
+        .leaderboard-table tr:hover {
+            background: var(--bg-primary);
+        }
+
+        .rank-1 { color: #ffd700; font-weight: bold; font-size: 1.2rem; }
+        .rank-2 { color: #c0c0c0; font-weight: bold; }
+        .rank-3 { color: #cd7f32; font-weight: bold; }
+
+        .about-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        .about-section h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .about-section p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .play-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .play-btn:hover {
+            background: var(--accent-hover);
+            transform: scale(1.05);
+        }
+
+        /* Login/Register Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            padding: 3rem;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 50px var(--shadow);
+        }
+
+        .modal-content h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .form-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .form-btn:hover {
+            background: var(--accent-hover);
+            transform: scale(1.02);
+        }
+
+        .switch-form {
+            text-align: center;
+            margin-top: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .switch-form a {
+            color: var(--accent);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* Fullscreen Game Modal */
+        .game-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-modal.active {
+            display: flex;
+        }
+
+        .game-container {
+            position: relative;
+            width: 90%;
+            max-width: 1000px;
+            height: 80vh;
+        }
+
+        .game-canvas {
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            border: 3px solid var(--accent);
+            border-radius: 10px;
+        }
+
+        .close-game {
+            position: absolute;
+            top: -50px;
+            right: 0;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .close-game:hover {
+            background: var(--accent-hover);
+        }
+
+        .game-score-display {
+            position: absolute;
+            top: -50px;
+            left: 0;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Login/Register Modal -->
+    <div class="modal active" id="authModal">
+        <div class="modal-content">
+            <div id="loginForm">
+                <h2>🎮 Giriş Yap</h2>
+                <div class="form-group">
+                    <label>Kullanıcı Adı</label>
+                    <input type="text" id="loginUsername" placeholder="Kullanıcı adını gir">
+                </div>
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <input type="password" id="loginPassword" placeholder="Şifreni gir">
+                </div>
+                <button class="form-btn" onclick="handleLogin()">Giriş Yap</button>
+                <div class="switch-form">
+                    Hesabın yok mu? <a onclick="switchToRegister()">Kayıt Ol</a>
+                </div>
+            </div>
+
+            <div id="registerForm" style="display: none;">
+                <h2>🎮 Kayıt Ol</h2>
+                <div class="form-group">
+                    <label>Kullanıcı Adı</label>
+                    <input type="text" id="registerUsername" placeholder="Kullanıcı adı seç">
+                </div>
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <input type="password" id="registerPassword" placeholder="Şifre oluştur">
+                </div>
+                <button class="form-btn" onclick="handleRegister()">Kayıt Ol</button>
+                <div class="switch-form">
+                    Zaten hesabın var mı? <a onclick="switchToLogin()">Giriş Yap</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Modal -->
+    <div class="game-modal" id="gameModal">
+        <div class="game-container">
+            <div class="game-score-display" id="gameScoreDisplay">Skor: 0</div>
+            <button class="close-game" onclick="closeGame()">✕ Oyunu Kapat</button>
+            <canvas id="gameCanvas" class="game-canvas"></canvas>
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="user-info" id="userInfo" style="display: none;">
+            <span id="username"></span>
+            <button class="logout-btn" onclick="handleLogout()">Çıkış</button>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()">🌞</button>
+        <h1>🎮 YTXMRE 🎮</h1>
+        <p style="color: white; font-size: 1.2rem; margin-top: 0.5rem;">Oyunlar • Sosyal Medya • Yapay Zeka • Eğlence</p>
+    </div>
+
+    <div class="container">
+        <div class="social-links">
+            <a href="https://www.instagram.com/ytxmreorj/" target="_blank" class="social-btn">
+                <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                </svg>
+                <span>Instagram</span>
+            </a>
+            <a href="https://www.youtube.com/@YTXMRE" target="_blank" class="social-btn">
+                <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                </svg>
+                <span>YouTube</span>
+            </a>
+            <a href="https://kick.com/ytxmre" target="_blank" class="social-btn">
+                <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5zm0 18c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zm-1-9.5v5l4-2.5-4-2.5z"/>
+                </svg>
+                <span>Kick</span>
+            </a>
+            <a href="https://www.instagram.com/direct/t/ytxmreorj/" target="_blank" class="social-btn message-btn">
+                <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                </svg>
+                <span>Mesaj Gönder</span>
+            </a>
+        </div>
+
+        <div class="chat-section">
+            <div class="chat-header">
+                <span style="font-size: 2rem;">🤖</span>
+                <h2>Xmre AI Asistan</h2>
+            </div>
+            <div class="chat-box" id="chatBox"></div>
+            <div class="chat-input-group">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Bir şeyler yaz... (selam, yardım, ig, yt, k)" onkeypress="if(event.key==='Enter') sendMessage()">
+                <button class="send-btn" onclick="sendMessage()">Gönder 💬</button>
+            </div>
+        </div>
+
+        <div class="games-section">
+            <h2 style="text-align: center; font-size: 2rem; margin-bottom: 1rem;">🎮 Oyunlar</h2>
+            <div class="games-grid">
+                <div class="game-card">
+                    <h3>🦖 T-Rex Runner</h3>
+                    <div class="game-info">
+                        <p>Zıpla ve engelleri geç!</p>
+                        <p style="margin: 1rem 0; color: var(--text-secondary);">Space tuşu veya tıklayarak zıpla</p>
+                        <button class="play-btn" onclick="startGame('trex')">🎮 Tam Ekran Oyna</button>
+                    </div>
+                </div>
+                <div class="game-card">
+                    <h3>🐦 Flappy Bird</h3>
+                    <div class="game-info">
+                        <p>Uç ve borulardan kaç!</p>
+                        <p style="margin: 1rem 0; color: var(--text-secondary);">Space tuşu veya tıklayarak uç</p>
+                        <button class="play-btn" onclick="startGame('flappy')">🎮 Tam Ekran Oyna</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="leaderboard">
+            <h2>🏆 T-Rex Runner Lider Tablosu</h2>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Sıra</th>
+                        <th>Oyuncu</th>
+                        <th>Skor</th>
+                    </tr>
+                </thead>
+                <tbody id="trexLeaderboard"></tbody>
+            </table>
+        </div>
+
+        <div class="leaderboard">
+            <h2>🏆 Flappy Bird Lider Tablosu</h2>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Sıra</th>
+                        <th>Oyuncu</th>
+                        <th>Skor</th>
+                    </tr>
+                </thead>
+                <tbody id="flappyLeaderboard"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="about-section">
+        <h2>💡 Hakkımızda</h2>
+        <p>
+            Merhaba! 12 yaşındayım ve uzun zamandır YouTube için içerik üretiyorum. 
+            Daha sonra Instagram ve Kick hesabı açma fikri hoşuma gitti. 
+            Kesin bir takipçi hedefim yok ama 500 güzel bir başlangıç olur. 
+            Oyun oynamayı, video çekmeyi ve yeni insanlarla tanışmayı seviyorum. 
+            Bu siteyi oyunlar oynayabileceğiniz, yapay zeka ile sohbet edebileceğiniz 
+            ve beni sosyal medyada takip edebileceğiniz bir merkez olarak oluşturdum. 
+            Destekleriniz benim için çok değerli! 🚀
+        </p>
+    </div>
+
+    <script>
+        // Global Variables
+        let users = {};
+        let currentUser = null;
+        let trexScores = [];
+        let flappyScores = [];
+        let currentGame = null;
+        let gameLoop = null;
+
+        // Load data from localStorage
+        function loadData() {
+            const savedUsers = localStorage.getItem('users');
+            const savedCurrentUser = localStorage.getItem('currentUser');
+            const savedTrexScores = localStorage.getItem('trexScores');
+            const savedFlappyScores = localStorage.getItem('flappyScores');
+
+            if (savedUsers) users = JSON.parse(savedUsers);
+            if (savedCurrentUser) currentUser = savedCurrentUser;
+            if (savedTrexScores) trexScores = JSON.parse(savedTrexScores);
+            if (savedFlappyScores) flappyScores = JSON.parse(savedFlappyScores);
+
+            if (currentUser) {
+                document.getElementById('authModal').classList.remove('active');
+                document.getElementById('userInfo').style.display = 'block';
+                document.getElementById('username').textContent = '👤 ' + currentUser;
+            }
+
+            updateLeaderboard('trex');
+            updateLeaderboard('flappy');
+        }
+
+        // Auth Functions
+        function switchToRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+
+        function switchToLogin() {
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        }
+
+        function handleRegister() {
+            const username = document.getElementById('registerUsername').value.trim();
+            const password = document.getElementById('registerPassword').value.trim();
+
+            if (!username || !password) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+
+            if (users[username]) {
+                alert('Bu kullanıcı adı zaten alınmış!');
+                return;
+            }
+
+            users[username] = password;
+            localStorage.setItem('users', JSON.stringify(users));
+            alert('Kayıt başarılı! Şimdi giriş yapabilirsin.');
+            document.getElementById('registerUsername').value = '';
+            document.getElementById('registerPassword').value = '';
+            switchToLogin();
+        }
+
+        function handleLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            if (!username || !password) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+
+            if (users[username] && users[username] === password) {
+                currentUser = username;
+                localStorage.setItem('currentUser', currentUser);
+                document.getElementById('authModal').classList.remove('active');
+                document.getElementById('userInfo').style.display = 'block';
+                document.getElementById('username').textContent = '👤 ' + currentUser;
+                alert('Hoş geldin, ' + currentUser + '! 🎮');
+            } else {
+                alert('Kullanıcı adı veya şifre hatalı!');
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            location.reload();
+        }
+
+        // Theme
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const btn = document.querySelector('.theme-toggle');
+            btn.textContent = document.body.classList.contains('dark-mode') ? '🌚' : '🌞';
+        }
+
+        // Chat AI - Gelişmiş Yanıt Sistemi
+        const aiResponses = {
+            'selam': [
+                'Selam! Nasılsın? 😊 Bugün ne yapmak istersin?', 
+                'Merhaba! Hoş geldin! Sana nasıl yardımcı olabilirim?', 
+                'Selam! Bugün kendini nasıl hissediyorsun?'
+            ],
+            'merhaba': [
+                'Merhaba! Tanıştığımıza memnun oldum! 😊',
+                'Merhaba! Seni görmek güzel! Ne yapıyorsun?',
+                'Merhaba! Bugün harika bir gün olacak! 🌟'
+            ],
+            'nasılsın': [
+                'Ben harikayım! 🤖 Sen nasılsın? Bugün ne yapmak istersin?', 
+                'Çok iyiyim, teşekkür ederim! 😊 Senin için buradayım. Ne konuşmak istersin?', 
+                'Süperim! Seninle konuşmak her zaman güzel! Sen nasılsın?'
+            ],
+            'nasıl': [
+                'İyiyim, teşekkürler! Sen nasılsın? 😊',
+                'Çok iyiyim! Bugün sana nasıl yardımcı olabilirim?',
+                'Harikayım! Senin ruh halin nasıl?'
+            ],
+            'iyi': [
+                'Harika! İyi olman güzel! 😊 Ne yapmak istersin?',
+                'Süper! Bugün oyun mu oynamak istersin?',
+                'Mükemmel! Hangi oyunu oynamayı düşünüyorsun?'
+            ],
+            'kötü': [
+                'Üzgünüm! 😔 Bir oyun oynamak seni neşelendirebilir mi?',
+                'Anladım... Seninle konuşmak seni biraz olsun mutlu edebilir miyim?',
+                'Moralini düzeltmek için buradayım! Birlikte eğlenelim mi?'
+            ],
+            'teşekkür': [
+                'Rica ederim! 😊 Başka bir şey için yardıma ihtiyacın var mı?',
+                'Her zaman! Senin için buradayım! 🤖',
+                'Ne demek! Mutlu olmana sevindim! ✨'
+            ],
+            'yardım': [
+                '🤖 Xmre AI Komutları:\n\n💡 "ig" veya "instagram" - Instagram hesabı\n💡 "yt" veya "youtube" - YouTube kanalı\n💡 "k" veya "kick" - Kick hesabı\n💡 "oyun" - Hangi oyunları oynayabilirsin\n💡 "skor" - Lider tablosunu gör\n\nBenimle sohbet de edebilirsin! Nasılsın, ne yapıyorsun gibi sorular sorabilirsin! 😊'
+            ],
+            'ig': ['Instagram hesabım: https://www.instagram.com/ytxmreorj/ 📷\n\nTakip etmeyi unutma!'],
+            'instagram': ['Instagram hesabım: https://www.instagram.com/ytxmreorj/ 📷\n\nOradan mesaj da atabilirsin!'],
+            'yt': ['YouTube kanalım: https://www.youtube.com/@YTXMRE ▶️\n\nAbone olmayı unutma!'],
+            'youtube': ['YouTube kanalım: https://www.youtube.com/@YTXMRE ▶️\n\nYeni videolar için takipte kal!'],
+            'k': ['Kick hesabım: https://kick.com/ytxmre 🎬\n\nCanlı yayınlarımı kaçırma!'],
+            'kick': ['Kick hesabım: https://kick.com/ytxmre 🎬\n\nYayınlarda görüşürüz!'],
+            'oyun': [
+                '🎮 İki harika oyunum var:\n\n🦖 T-Rex Runner - Zıpla ve engelleri geç!\n🐦 Flappy Bird - Uç ve borulardan kaç!\n\nHangisini oynamak istersin?'
+            ],
+            'trex': [
+                '🦖 T-Rex Runner harika bir seçim! Yukarıdaki "Tam Ekran Oyna" butonuna tıkla ve eğlenceye başla!'
+            ],
+            'flappy': [
+                '🐦 Flappy Bird çok eğlenceli! Yukarıdaki "Tam Ekran Oyna" butonuna tıkla ve dene!'
+            ],
+            'skor': [
+                '🏆 Lider tablolarını aşağıda görebilirsin! En yüksek skorları yap ve listede çık!'
+            ],
+            'ne yapıyorsun': [
+                'Seninle sohbet ediyorum! 😊 Çok eğlenceli!',
+                'Sana yardımcı olmayı bekliyorum! Ne yapmak istersin?',
+                'Burada senin için hazır bekliyorum! 🤖'
+            ],
+            'seni kim yaptı': [
+                'Ben Xmre AI! YTXMRE tarafından sana yardımcı olmak için oluşturuldum! 🤖',
+                'YTXMRE beni kodladı! Seninle konuşmak için buradayım! 😊'
+            ],
+            'yaş': [
+                'Ben bir yapay zekayım, yaşım yok! 🤖 Ama YTXMRE 12 yaşında!',
+                'Dijital dünyada yaşıyorum! Yaşım hesaplanamaz! 😄'
+            ],
+            'mükemmel': [
+                'Teşekkürler! Sen de mükemmelsin! 🌟',
+                'Çok naziksin! 😊 Senin için elimden geleni yapıyorum!'
+            ],
+            'güle güle': [
+                'Görüşürüz! Tekrar gel! 👋',
+                'Hoşça kal! Oyunların tadını çıkar! 🎮',
+                'Baaaayy! Seni tekrar görmek için sabırsızlanıyorum! 😊'
+            ],
+            'bye': [
+                'Görüşürüz! 👋',
+                'Hoşça kal! Tekrar beklerim! 😊'
+            ]
+        };
+
+        // Ses sentezi fonksiyonu
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                // Eski konuşmayı durdur
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'tr-TR';
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const chatBox = document.getElementById('chatBox');
+            
+            chatBox.innerHTML += `<div class="message user-message">${message}</div>`;
+            
+            const messageLower = message.toLowerCase();
+            let response = null;
+            
+            // Anahtar kelime kontrolü
+            for (let key in aiResponses) {
+                if (messageLower.includes(key)) {
+                    const options = aiResponses[key];
+                    response = options[Math.floor(Math.random() * options.length)];
+                    break;
+                }
+            }
+            
+            // Eğer hiçbir anahtar kelime bulunamadıysa
+            if (!response) {
+                const randomResponses = [
+                    'İlginç! Bana daha fazla anlat! 😊',
+                    'Anladım! Başka ne düşünüyorsun?',
+                    'Hmm, ilginç bir konu! 🤔 "yardım" yazarak neler yapabileceğimi görebilirsin!',
+                    'Bunun hakkında daha fazla konuşmak ister misin?',
+                    'Harika! Sohbet etmek çok güzel! Ne yapıyorsun şu an?'
+                ];
+                response = randomResponses[Math.floor(Math.random() * randomResponses.length)];
+            }
+            
+            setTimeout(() => {
+                chatBox.innerHTML += `<div class="message ai-message">🤖 ${response}</div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+                
+                // Metni sesli oku
+                const cleanResponse = response.replace(/[🤖😊🌟💡📷▶️🎬🦖🐦🎮🏆👋✨😔😄]/g, '').trim();
+                speakText(cleanResponse);
+            }, 500);
+            
+            input.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // Leaderboard
+        function updateLeaderboard(type) {
+            const scores = type === 'trex' ? trexScores : flappyScores;
+            const tbody = document.getElementById(type + 'Leaderboard');
+            
+            scores.sort((a, b) => b.score - a.score);
+            
+            if (scores.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--text-secondary);">Henüz kimse oynamadı! İlk sen ol! 🎮</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = scores.slice(0, 10).map((s, i) => `
+                <tr>
+                    <td class="rank-${i + 1}">#${i + 1}</td>
+                    <td>${s.name}</td>
+                    <td>${s.score}</td>
+                </tr>
+            `).join('');
+        }
+
+        function saveScore(game, score) {
+            const scores = game === 'trex' ? trexScores : flappyScores;
+            scores.push({name: currentUser, score: score});
+            
+            if (game === 'trex') {
+                trexScores = scores;
+                localStorage.setItem('trexScores', JSON.stringify(trexScores));
+                updateLeaderboard('trex');
+            } else {
+                flappyScores = scores;
+                localStorage.setItem('flappyScores', JSON.stringify(flappyScores));
+                updateLeaderboard('flappy');
+            }
+        }
+
+        // Game System
+        function startGame(type) {
+            if (!currentUser) {
+                alert('Oyun oynamak için giriş yapmalısın!');
+                return;
+            }
+
+            currentGame = type;
+            document.getElementById('gameModal').classList.add('active');
+            
+            if (type === 'trex') {
+                startTrex();
+            } else {
+                startFlappy();
+            }
+        }
+
+        function closeGame() {
+            document.getElementById('gameModal').classList.remove('active');
+            if (gameLoop) {
+                cancelAnimationFrame(gameLoop);
+            }
+            currentGame = null;
+        }
+
+        // T-Rex Game
+        function startTrex() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            let score = 0;
+            let gameOver = false;
+            let speed = 6;
+            let obstacleFrequency = 120;
+            
+            const dino = {x: 100, y: canvas.height - 100, width: 40, height: 60, vy: 0, jumping: false};
+            const obstacles = [];
+            const clouds = [];
+            let frame = 0;
+            
+            // Ses efektleri (basit ses simülasyonu)
+            function playJumpSound() {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            }
+            
+            function playGameOverSound() {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 200;
+                oscillator.type = 'sawtooth';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            }
+            
+            function playScoreSound() {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 1000;
+                oscillator.type = 'square';
+                
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.05);
+            }
+            
+            // Bulut oluştur
+            for (let i = 0; i < 3; i++) {
+                clouds.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * (canvas.height - 200) + 50,
+                    width: 60 + Math.random() * 40,
+                    speed: 1 + Math.random()
+                });
+            }
+            
+            function jump() {
+                if (!dino.jumping && !gameOver) {
+                    dino.vy = -15;
+                    dino.jumping = true;
+                    playJumpSound();
+                }
+            }
+            
+            const keyHandler = (e) => {
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    jump();
+                }
+            };
+            
+            document.addEventListener('keydown', keyHandler);
+            canvas.addEventListener('click', jump);
+            
+            function loop() {
+                if (gameOver) {
+                    document.removeEventListener('keydown', keyHandler);
+                    playGameOverSound();
+                    setTimeout(() => {
+                        saveScore('trex', score);
+                        alert('🎮 Oyun Bitti! Skorun: ' + score + '\n\n' + (score > 50 ? '🏆 Harika bir skor!' : score > 20 ? '👍 İyi gidiyorsun!' : '💪 Tekrar dene!'));
+                        closeGame();
+                    }, 300);
+                    return;
+                }
+                
+                // Hız artışı - her 10 skorda hız artar
+                if (score > 0 && score % 10 === 0 && frame % 60 === 0) {
+                    speed += 0.3;
+                    obstacleFrequency = Math.max(60, obstacleFrequency - 5);
+                }
+                
+                // Gökyüzü gradient
+                const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                gradient.addColorStop(0, '#87CEEB');
+                gradient.addColorStop(1, '#E0F6FF');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Bulutlar
+                clouds.forEach(cloud => {
+                    cloud.x -= cloud.speed;
+                    if (cloud.x + cloud.width < 0) {
+                        cloud.x = canvas.width;
+                        cloud.y = Math.random() * (canvas.height - 200) + 50;
+                    }
+                    
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                    ctx.beginPath();
+                    ctx.arc(cloud.x, cloud.y, cloud.width * 0.3, 0, Math.PI * 2);
+                    ctx.arc(cloud.x + cloud.width * 0.3, cloud.y, cloud.width * 0.4, 0, Math.PI * 2);
+                    ctx.arc(cloud.x + cloud.width * 0.6, cloud.y, cloud.width * 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                
+                // Dino animasyonu
+                dino.vy += 0.8;
+                dino.y += dino.vy;
+                if (dino.y >= canvas.height - 100) {
+                    dino.y = canvas.height - 100;
+                    dino.vy = 0;
+                    dino.jumping = false;
+                }
+                
+                // Dino gölgesi
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+                ctx.ellipse(dino.x + dino.width/2, canvas.height - 60, dino.width * 0.6, 10, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Dino çizimi - daha detaylı
+                ctx.fillStyle = '#2ecc71';
+                ctx.fillRect(dino.x, dino.y, dino.width, dino.height);
+                
+                // Dino gözü
+                ctx.fillStyle = 'white';
+                ctx.fillRect(dino.x + 25, dino.y + 10, 8, 8);
+                ctx.fillStyle = 'black';
+                ctx.fillRect(dino.x + 28, dino.y + 13, 4, 4);
+                
+                // Dino bacakları (animasyonlu)
+                ctx.fillStyle = '#27ae60';
+                const legAnimation = Math.floor(frame / 10) % 2;
+                if (!dino.jumping) {
+                    ctx.fillRect(dino.x + 5, dino.y + dino.height, 10, 10 + legAnimation * 3);
+                    ctx.fillRect(dino.x + 25, dino.y + dino.height, 10, 10 + (1 - legAnimation) * 3);
+                }
+                
+                // Zemin
+                ctx.fillStyle = '#8B7355';
+                ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
+                
+                // Zemin çizgileri
+                ctx.strokeStyle = '#654321';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < canvas.width; i += 50) {
+                    const offset = (frame * speed) % 50;
+                    ctx.beginPath();
+                    ctx.moveTo(i - offset, canvas.height - 40);
+                    ctx.lineTo(i - offset, canvas.height);
+                    ctx.stroke();
+                }
+                
+                // Engeller
+                if (frame % obstacleFrequency === 0) {
+                    const types = ['cactus', 'rock', 'bird'];
+                    const type = types[Math.floor(Math.random() * types.length)];
+                    obstacles.push({
+                        x: canvas.width, 
+                        y: type === 'bird' ? canvas.height - 150 : canvas.height - 80, 
+                        width: 30, 
+                        height: type === 'bird' ? 25 : 40,
+                        type: type
+                    });
+                }
+                
+                let lastScore = score;
+                obstacles.forEach((obs, i) => {
+                    obs.x -= speed;
+                    
+                    // Engel çizimi
+                    if (obs.type === 'cactus') {
+                        ctx.fillStyle = '#228B22';
+                        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                        ctx.fillRect(obs.x + 5, obs.y - 10, 8, 15);
+                        ctx.fillRect(obs.x + 17, obs.y - 10, 8, 15);
+                    } else if (obs.type === 'rock') {
+                        ctx.fillStyle = '#696969';
+                        ctx.beginPath();
+                        ctx.arc(obs.x + obs.width/2, obs.y + obs.height/2, obs.width/2, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (obs.type === 'bird') {
+                        ctx.fillStyle = '#FF6347';
+                        ctx.beginPath();
+                        const wingFlap = Math.sin(frame * 0.3) * 5;
+                        ctx.ellipse(obs.x + obs.width/2, obs.y + obs.height/2, obs.width/2, obs.height/2, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        // Kanatlar
+                        ctx.fillRect(obs.x - 10, obs.y + 10 + wingFlap, 15, 5);
+                        ctx.fillRect(obs.x + obs.width - 5, obs.y + 10 - wingFlap, 15, 5);
+                    }
+                    
+                    if (obs.x + obs.width < 0) {
+                        obstacles.splice(i, 1);
+                        score++;
+                        if (score % 5 === 0) {
+                            playScoreSound();
+                        }
+                    }
+                    
+                    // Çarpışma kontrolü
+                    if (dino.x < obs.x + obs.width - 5 && dino.x + dino.width - 5 > obs.x &&
+                        dino.y < obs.y + obs.height - 5 && dino.y + dino.height - 5 > obs.y) {
+                        gameOver = true;
+                    }
+                });
+                
+                // Skor gösterimi
+                ctx.fillStyle = '#2c3e50';
+                ctx.font = 'bold 35px Arial';
+                ctx.shadowColor = 'rgba(0,0,0,0.3)';
+                ctx.shadowBlur = 5;
+                ctx.fillText('🏃 Skor: ' + score, 20, 50);
+                ctx.fillText('⚡ Hız: ' + speed.toFixed(1), 20, 90);
+                ctx.shadowBlur = 0;
+                document.getElementById('gameScoreDisplay').textContent = '🏃 Skor: ' + score + ' | ⚡ Hız: ' + speed.toFixed(1);
+                
+                frame++;
+                gameLoop = requestAnimationFrame(loop);
+            }
+            
+            loop();
+        }
+
+        // Flappy Bird Game
+        function startFlappy() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            let score = 0;
+            let gameOver = false;
+            let speed = 4;
+            let pipeGap = 180;
+            
+            const bird = {x: 100, y: canvas.height / 2, width: 40, height: 40, vy: 0, rotation: 0};
+            const pipes = [];
+            const stars = [];
+            let frame = 0;
+            
+            // Ses efektleri
+            function playFlapSound() {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 600;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            }
+            
+            function playScoreSound() {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 1200;
+                oscillator.type = 'square';
+                
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            }
+            
+            function playGameOverSound() {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 150;
+                oscillator.type = 'sawtooth';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.4);
+            }
+            
+            // Yıldızlar oluştur
+            for (let i = 0; i < 50; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 1,
+                    speed: Math.random() * 0.5 + 0.2
+                });
+            }
+            
+            function flap() {
+                if (!gameOver) {
+                    bird.vy = -10;
+                    bird.rotation = -25;
+                    playFlapSound();
+                }
+            }
+            
+            const keyHandler = (e) => {
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    flap();
+                }
+            };
+            
+            document.addEventListener('keydown', keyHandler);
+            canvas.addEventListener('click', flap);
+            
+            function loop() {
+                if (gameOver) {
+                    document.removeEventListener('keydown', keyHandler);
+                    playGameOverSound();
+                    setTimeout(() => {
+                        saveScore('flappy', score);
+                        alert('🎮 Oyun Bitti! Skorun: ' + score + '\n\n' + (score > 20 ? '🏆 Müthiş bir skor!' : score > 10 ? '👍 Çok iyi!' : '💪 Devam et!'));
+                        closeGame();
+                    }, 300);
+                    return;
+                }
+                
+                // Hız artışı - her 5 skorda
+                if (score > 0 && score % 5 === 0 && frame % 60 === 0) {
+                    speed += 0.3;
+                    pipeGap = Math.max(140, pipeGap - 3);
+                }
+                
+                // Gökyüzü gradient (gece efekti)
+                const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                gradient.addColorStop(0, '#1a1a2e');
+                gradient.addColorStop(0.5, '#16213e');
+                gradient.addColorStop(1, '#0f3460');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Yıldızlar
+                stars.forEach(star => {
+                    star.x -= star.speed;
+                    if (star.x < 0) star.x = canvas.width;
+                    
+                    ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.5 + Math.random() * 0.5) + ')';
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                
+                // Kuş fizik
+                bird.vy += 0.6;
+                bird.y += bird.vy;
+                bird.rotation = Math.min(90, bird.rotation + 3);
+                
+                if (bird.y > canvas.height - bird.height || bird.y < 0) {
+                    gameOver = true;
+                }
+                
+                // Kuş gölgesi
+                ctx.save();
+                ctx.translate(bird.x + bird.width/2, bird.y + bird.height/2);
+                ctx.rotate((bird.rotation * Math.PI) / 180);
+                
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                ctx.beginPath();
+                ctx.ellipse(5, 5, bird.width * 0.6, bird.height * 0.6, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Kuş gövdesi
+                ctx.fillStyle = '#FFD700';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, bird.width * 0.6, bird.height * 0.6, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Kuş kanadı (animasyonlu)
+                ctx.fillStyle = '#FFA500';
+                const wingFlap = Math.sin(frame * 0.3) * 10;
+                ctx.beginPath();
+                ctx.ellipse(-bird.width * 0.3, 0, bird.width * 0.4, bird.height * 0.3, wingFlap * Math.PI / 180, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Kuş gözü
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(bird.width * 0.3, -bird.height * 0.2, 6, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = 'black';
+                ctx.beginPath();
+                ctx.arc(bird.width * 0.35, -bird.height * 0.2, 3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Kuş gaga
+                ctx.fillStyle = '#FF6347';
+                ctx.beginPath();
+                ctx.moveTo(bird.width * 0.5, 0);
+                ctx.lineTo(bird.width * 0.8, -5);
+                ctx.lineTo(bird.width * 0.8, 5);
+                ctx.closePath();
+                ctx.fill();
+                
+                ctx.restore();
+                
+                // Borular
+                if (frame % 100 === 0) {
+                    const top = Math.random() * (canvas.height - pipeGap - 200) + 100;
+                    pipes.push({x: canvas.width, top, gap: pipeGap, scored: false});
+                }
+                
+                pipes.forEach((pipe, i) => {
+                    pipe.x -= speed;
+                    
+                    // Boru gradientleri
+                    const pipeGradient = ctx.createLinearGradient(pipe.x, 0, pipe.x + 60, 0);
+                    pipeGradient.addColorStop(0, '#2ecc71');
+                    pipeGradient.addColorStop(0.5, '#27ae60');
+                    pipeGradient.addColorStop(1, '#229954');
+                    
+                    ctx.fillStyle = pipeGradient;
+                    ctx.fillRect(pipe.x, 0, 60, pipe.top);
+                    ctx.fillRect(pipe.x, pipe.top + pipe.gap, 60, canvas.height);
+                    
+                    // Boru kenarları
+                    ctx.fillStyle = '#1e8449';
+                    ctx.fillRect(pipe.x, pipe.top - 20, 70, 20);
+                    ctx.fillRect(pipe.x, pipe.top + pipe.gap, 70, 20);
+                    
+                    // Boru detayları
+                    ctx.strokeStyle = '#145a32';
+                    ctx.lineWidth = 2;
+                    for (let j = 0; j < pipe.top; j += 30) {
+                        ctx.beginPath();
+                        ctx.moveTo(pipe.x + 10, j);
+                        ctx.lineTo(pipe.x + 50, j);
+                        ctx.stroke();
+                    }
+                    for (let j = pipe.top + pipe.gap + 20; j < canvas.height; j += 30) {
+                        ctx.beginPath();
+                        ctx.moveTo(pipe.x + 10, j);
+                        ctx.lineTo(pipe.x + 50, j);
+                        ctx.stroke();
+                    }
+                    
+                    if (pipe.x + 60 < bird.x && !pipe.scored) {
+                        score++;
+                        pipe.scored = true;
+                        playScoreSound();
+                    }
+                    
+                    if (pipe.x + 60 < 0) {
+                        pipes.splice(i, 1);
+                    }
+                    
+                    // Çarpışma kontrolü (daha hassas)
+                    if (bird.x + bird.width * 0.3 < pipe.x + 60 && bird.x + bird.width * 0.7 > pipe.x) {
+                        if (bird.y - bird.height * 0.3 < pipe.top || bird.y + bird.height * 0.7 > pipe.top + pipe.gap) {
+                            gameOver = true;
+                        }
+                    }
+                });
+                
+                // Skor gösterimi
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 35px Arial';
+                ctx.strokeStyle = 'black';
+                ctx.lineWidth = 3;
+                ctx.strokeText('🐦 Skor: ' + score, 20, 50);
+                ctx.fillText('🐦 Skor: ' + score, 20, 50);
+                ctx.strokeText('⚡ Hız: ' + speed.toFixed(1), 20, 90);
+                ctx.fillText('⚡ Hız: ' + speed.toFixed(1), 20, 90);
+                document.getElementById('gameScoreDisplay').textContent = '🐦 Skor: ' + score + ' | ⚡ Hız: ' + speed.toFixed(1);
+                
+                frame++;
+                gameLoop = requestAnimationFrame(loop);
+            }
+            
+            loop();
+        }
+
+        // Initialize
+        setTimeout(() => {
+            document.getElementById('chatBox').innerHTML = '<div class="message ai-message">🤖 Merhaba! Ben Xmre AI. Seninle konuşmak için buradayım! "yardım" yazarak ne yapabileceğimi öğrenebilirsin. 😊</div>';
+        }, 500);
+
+        loadData();
+    </script>
+</body>
+</html>
